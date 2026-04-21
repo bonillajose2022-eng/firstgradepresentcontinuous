@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 Weather World – English for Young Learners</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES & RESET ===== */
+:root {
+  --sky: #87CEEB;
+  --sunny: #FFD700;
+  --orange: #FF8C00;
+  --rainy: #4A90D9;
+  --stormy: #5C6B8A;
+  --green: #4CAF50;
+  --snowy: #E8F4FD;
+  --cloud: #F0F4F8;
+  --text-dark: #2C3E50;
+  --text-mid: #5D6D7E;
+  --white: #FFFFFF;
+  --card-bg: rgba(255,255,255,0.92);
+  --shadow: 0 8px 32px rgba(44,62,80,0.13);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --correct: #4CAF50;
+  --wrong: #E74C3C;
+  --accent: #FF6B6B;
+  --purple: #9B59B6;
+  --teal: #1ABC9C;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, #87CEEB 0%, #B8E4FF 50%, #E0F7FA 100%);
+  min-height: 100vh;
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+/* ===== FLOATING CLOUDS BG ===== */
+.bg-clouds {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.cloud-bg {
+  position: absolute;
+  background: rgba(255,255,255,0.25);
+  border-radius: 50px;
+  animation: floatCloud linear infinite;
+}
+.cloud-bg::before, .cloud-bg::after {
+  content: '';
+  position: absolute;
+  background: rgba(255,255,255,0.25);
+  border-radius: 50%;
+}
+@keyframes floatCloud {
+  from { transform: translateX(-300px); }
+  to { transform: translateX(110vw); }
+}
+
+/* ===== NAVIGATION ===== */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 20px rgba(44,62,80,0.1);
+  padding: 0 20px;
+}
+#navbar .nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; padding: 10px 0;
+  scrollbar-width: none;
+}
+#navbar .nav-inner::-webkit-scrollbar { display: none; }
+.nav-btn {
+  background: none; border: 2px solid transparent;
+  padding: 7px 14px; border-radius: 30px;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem;
+  cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  color: var(--text-mid);
+}
+.nav-btn:hover, .nav-btn.active {
+  background: linear-gradient(135deg, var(--rainy), var(--purple));
+  color: white; border-color: transparent;
+  transform: translateY(-1px);
+}
+.nav-logo {
+  font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1.1rem;
+  color: var(--rainy); margin-right: 10px; white-space: nowrap;
+}
+
+/* ===== SCORE BAR ===== */
+#score-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(255,255,255,0.97);
+  box-shadow: 0 -2px 20px rgba(44,62,80,0.1);
+  padding: 10px 20px;
+}
+.score-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; gap: 16px;
+}
+.score-display {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 800; font-size: 1.1rem; color: var(--rainy);
+}
+.star-count { color: var(--sunny); font-size: 1.2rem; }
+.progress-wrap {
+  flex: 1; background: #E8F4FD; border-radius: 20px; height: 14px;
+  overflow: hidden;
+}
+#progress-bar {
+  height: 100%; border-radius: 20px;
+  background: linear-gradient(90deg, var(--teal), var(--rainy));
+  transition: width 0.5s ease;
+  width: 0%;
+}
+#badge-area { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge {
+  background: linear-gradient(135deg, var(--sunny), var(--orange));
+  color: white; border-radius: 20px; padding: 3px 10px;
+  font-size: 0.75rem; font-weight: 700; animation: popIn 0.3s ease;
+}
+@keyframes popIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+/* ===== MAIN LAYOUT ===== */
+main {
+  max-width: 1100px; margin: 0 auto;
+  padding: 90px 20px 90px;
+  position: relative; z-index: 1;
+}
+
+/* ===== SECTIONS ===== */
+.section {
+  margin-bottom: 60px;
+  scroll-margin-top: 80px;
+}
+.section-title {
+  font-family: 'Baloo 2', cursive; font-weight: 800;
+  font-size: 2rem; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-sub {
+  color: var(--text-mid); font-size: 1rem; margin-bottom: 24px;
+  font-weight: 600;
+}
+.spanish-note {
+  font-size: 0.85rem; color: var(--text-mid);
+  font-style: italic; background: rgba(255,215,0,0.15);
+  border-left: 3px solid var(--sunny);
+  padding: 4px 10px; border-radius: 0 8px 8px 0;
+  display: inline-block; margin-top: 4px;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+/* ===== WELCOME SECTION ===== */
+#welcome {
+  text-align: center;
+  padding: 40px 20px 20px;
+}
+.welcome-hero {
+  background: linear-gradient(135deg, #4A90D9 0%, #9B59B6 60%, #FF6B6B 100%);
+  border-radius: 28px;
+  padding: 50px 30px;
+  color: white;
+  box-shadow: 0 12px 40px rgba(74,144,217,0.35);
+  position: relative;
+  overflow: hidden;
+}
+.welcome-hero::before {
+  content: '☁️ ⛅ ☁️';
+  position: absolute; top: 10px; left: 0; right: 0;
+  font-size: 2.5rem; letter-spacing: 20px; opacity: 0.3;
+  animation: drift 8s linear infinite;
+}
+@keyframes drift {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(40px); }
+}
+.welcome-hero h1 {
+  font-family: 'Baloo 2', cursive; font-size: 3rem; font-weight: 800;
+  text-shadow: 0 3px 15px rgba(0,0,0,0.2);
+  line-height: 1.1; margin-bottom: 16px;
+}
+.welcome-hero .emoji-row { font-size: 2.5rem; margin: 16px 0; }
+.welcome-hero p { font-size: 1.15rem; max-width: 600px; margin: 0 auto 16px; opacity: 0.95; }
+.intro-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-top: 30px;
+}
+.intro-card {
+  background: var(--card-bg); border-radius: var(--radius-sm);
+  padding: 20px; text-align: center;
+  transition: transform 0.2s;
+}
+.intro-card:hover { transform: translateY(-4px); }
+.intro-card .ic-icon { font-size: 2.2rem; margin-bottom: 8px; }
+.intro-card h3 { font-size: 1rem; color: var(--rainy); font-weight: 800; }
+.intro-card p { font-size: 0.85rem; color: var(--text-mid); margin-top: 4px; }
+
+/* ===== FLASHCARDS ===== */
+.flashcard-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 16px;
+}
+.flashcard {
+  background: var(--card-bg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  padding: 20px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 3px solid transparent;
+  user-select: none;
+}
+.flashcard:hover {
+  transform: translateY(-5px) scale(1.04);
+  box-shadow: 0 16px 40px rgba(44,62,80,0.18);
+  border-color: var(--rainy);
+}
+.flashcard .fc-icon { font-size: 2.8rem; margin-bottom: 10px; display: block; }
+.flashcard .fc-word {
+  font-weight: 800; font-size: 1.1rem; color: var(--text-dark);
+  margin-bottom: 4px;
+}
+.flashcard .fc-translation { font-size: 0.78rem; color: var(--text-mid); font-style: italic; }
+.flashcard .fc-example { font-size: 0.78rem; color: var(--rainy); margin-top: 6px; font-weight: 600; }
+.audio-btn {
+  background: linear-gradient(135deg, var(--rainy), var(--purple));
+  color: white; border: none; border-radius: 20px;
+  padding: 5px 14px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; margin-top: 8px; transition: all 0.2s;
+}
+.audio-btn:hover { transform: scale(1.08); opacity: 0.9; }
+
+/* ===== GRAMMAR SECTION ===== */
+.grammar-box {
+  background: linear-gradient(135deg, #E8F4FD, #F0E6FF);
+  border-radius: var(--radius);
+  padding: 28px; margin-bottom: 20px;
+  border: 2px solid rgba(74,144,217,0.2);
+}
+.grammar-formula {
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap; margin: 16px 0;
+}
+.gf-part {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(44,62,80,0.1);
+  font-size: 1.1rem;
+}
+.gf-plus { font-size: 1.5rem; font-weight: 900; color: var(--rainy); }
+.gf-sub { font-size: 0.72rem; color: var(--text-mid); display: block; font-weight: 600; margin-top: 2px; }
+.example-sentences { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.ex-sent {
+  background: white; border-radius: 12px; padding: 12px 18px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 3px 10px rgba(44,62,80,0.07);
+}
+.ex-sent .icon { font-size: 1.8rem; }
+.ex-sent .sent { font-weight: 700; font-size: 1.05rem; }
+.ex-sent .sent em { color: var(--rainy); font-style: normal; }
+.pro-tip {
+  background: linear-gradient(135deg, #FFF9E6, #FFF3CD);
+  border-radius: 12px; padding: 12px 18px; margin-top: 12px;
+  border-left: 4px solid var(--sunny); font-size: 0.9rem; font-weight: 600;
+}
+
+/* ===== ACTIVITY COMMON ===== */
+.activity-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px;
+}
+.activity-badge {
+  background: linear-gradient(135deg, var(--orange), var(--accent));
+  color: white; border-radius: 20px; padding: 4px 14px;
+  font-size: 0.8rem; font-weight: 800;
+}
+.btn {
+  border: none; cursor: pointer; border-radius: 30px;
+  padding: 11px 26px; font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 1rem; transition: all 0.2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--rainy), var(--purple));
+  color: white; box-shadow: 0 4px 15px rgba(74,144,217,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(74,144,217,0.4); }
+.btn-success {
+  background: linear-gradient(135deg, var(--teal), var(--green));
+  color: white;
+}
+.btn-warn {
+  background: linear-gradient(135deg, var(--sunny), var(--orange));
+  color: white;
+}
+
+.feedback-msg {
+  border-radius: 12px; padding: 12px 18px;
+  font-weight: 800; font-size: 1rem; margin-top: 12px;
+  display: none; animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.feedback-correct { background: #E8F5E9; color: #2E7D32; border: 2px solid #4CAF50; }
+.feedback-wrong { background: #FFEBEE; color: #C62828; border: 2px solid #E74C3C; }
+
+/* ===== FILL IN BLANKS ===== */
+.fib-sentence {
+  font-size: 1.2rem; font-weight: 700;
+  line-height: 2.2; margin-bottom: 12px;
+}
+.fib-input {
+  border: 2px solid var(--rainy);
+  border-radius: 8px; padding: 4px 10px;
+  font-family: 'Nunito', sans-serif; font-size: 1rem;
+  font-weight: 700; width: 130px; text-align: center;
+  outline: none; transition: border-color 0.2s;
+}
+.fib-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(155,89,182,0.15); }
+.fib-input.correct { border-color: var(--correct); background: #E8F5E9; color: #2E7D32; }
+.fib-input.wrong { border-color: var(--wrong); background: #FFEBEE; color: #C62828; }
+
+/* ===== MATCHING ===== */
+.match-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.match-col { display: flex; flex-direction: column; gap: 10px; }
+.match-item {
+  background: white; border-radius: 12px; padding: 12px 16px;
+  border: 2.5px solid #D6EAF8; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; text-align: center; font-size: 1rem;
+  user-select: none;
+}
+.match-item:hover { border-color: var(--rainy); background: #EBF5FB; }
+.match-item.selected { border-color: var(--purple); background: #F0E6FF; }
+.match-item.matched { border-color: var(--correct); background: #E8F5E9; color: #2E7D32; pointer-events: none; }
+.match-item.wrong-match { border-color: var(--wrong); background: #FFEBEE; animation: shake 0.4s ease; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* ===== MULTIPLE CHOICE ===== */
+.mc-question { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+.mc-options { display: flex; flex-direction: column; gap: 10px; }
+.mc-opt {
+  background: white; border: 2.5px solid #D6EAF8;
+  border-radius: 12px; padding: 12px 18px;
+  cursor: pointer; font-weight: 700; font-size: 1rem;
+  transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+}
+.mc-opt:hover { border-color: var(--rainy); background: #EBF5FB; }
+.mc-opt.correct-ans { border-color: var(--correct); background: #E8F5E9; color: #2E7D32; }
+.mc-opt.wrong-ans { border-color: var(--wrong); background: #FFEBEE; color: #C62828; }
+.mc-opt .opt-icon { font-size: 1.4rem; }
+
+/* ===== DRAG & DROP ===== */
+.drag-zone {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+}
+.drag-word {
+  background: linear-gradient(135deg, var(--rainy), var(--purple));
+  color: white; border-radius: 20px; padding: 8px 18px;
+  font-weight: 700; cursor: grab; user-select: none;
+  transition: all 0.2s; font-size: 0.95rem;
+}
+.drag-word:active { cursor: grabbing; transform: scale(1.05); }
+.drag-word.dragging { opacity: 0.5; }
+.drop-zone {
+  border: 2px dashed var(--rainy); border-radius: 12px;
+  padding: 12px 20px; min-height: 50px;
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap; background: #F0F8FF;
+  font-weight: 700; color: var(--text-mid);
+  transition: background 0.2s;
+}
+.drop-zone.dragover { background: #D6EAF8; border-color: var(--purple); }
+.drop-zone .dropped-word {
+  background: linear-gradient(135deg, var(--teal), var(--green));
+  color: white; border-radius: 16px; padding: 6px 14px;
+  font-weight: 700; cursor: pointer; font-size: 0.9rem;
+}
+.sentence-drop-container { display: flex; flex-direction: column; gap: 14px; }
+.sentence-drop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sentence-drop .prefix { font-weight: 700; font-size: 1rem; }
+
+/* ===== TRUE/FALSE ===== */
+.tf-question { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+.tf-btns { display: flex; gap: 12px; }
+.tf-btn {
+  flex: 1; padding: 12px; border: 2.5px solid transparent;
+  border-radius: 12px; font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 1rem; cursor: pointer; transition: all 0.2s;
+}
+.tf-true { background: #E8F5E9; color: #2E7D32; border-color: #4CAF50; }
+.tf-false { background: #FFEBEE; color: #C62828; border-color: #E74C3C; }
+.tf-true:hover { background: #4CAF50; color: white; }
+.tf-false:hover { background: #E74C3C; color: white; }
+.tf-question-wrap { margin-bottom: 20px; }
+
+/* ===== LISTENING ===== */
+.listen-card {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  color: white; border-radius: var(--radius);
+  padding: 28px; margin-bottom: 16px;
+}
+.listen-card h3 { font-size: 1.15rem; margin-bottom: 16px; opacity: 0.9; }
+.listen-btn {
+  background: linear-gradient(135deg, var(--teal), var(--green));
+  color: white; border: none; border-radius: 30px;
+  padding: 12px 28px; font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 1rem; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.listen-btn:hover { transform: scale(1.05); }
+.listen-btn .pulse {
+  width: 12px; height: 12px; border-radius: 50%; background: white;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.5; }
+}
+.listen-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.listen-opt {
+  background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 12px; padding: 14px; text-align: center;
+  cursor: pointer; transition: all 0.2s; font-weight: 700;
+}
+.listen-opt:hover { background: rgba(255,255,255,0.2); border-color: white; }
+.listen-opt.correct-listen { background: rgba(76,175,80,0.3); border-color: #4CAF50; }
+.listen-opt.wrong-listen { background: rgba(231,76,60,0.3); border-color: #E74C3C; }
+.listen-opt .lo-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+
+/* ===== READING ===== */
+.reading-text {
+  background: linear-gradient(135deg, #FFFDE7, #FFF9C4);
+  border-radius: var(--radius-sm); padding: 20px;
+  font-size: 1.1rem; line-height: 1.9; margin-bottom: 18px;
+  border: 2px solid #F9E79F;
+}
+.reading-text strong { color: var(--rainy); }
+.reading-q { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+.reading-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.reading-opt {
+  background: white; border: 2px solid #D6EAF8; border-radius: 10px;
+  padding: 10px 16px; cursor: pointer; font-weight: 700; transition: all 0.2s;
+}
+.reading-opt:hover { border-color: var(--rainy); background: #EBF5FB; }
+.reading-opt.correct-ans { border-color: var(--correct); background: #E8F5E9; color: #2E7D32; }
+.reading-opt.wrong-ans { border-color: var(--wrong); background: #FFEBEE; color: #C62828; }
+
+/* ===== SENTENCE REORDER ===== */
+.reorder-words { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.reorder-word {
+  background: linear-gradient(135deg, #FF6B6B, #FF8C00);
+  color: white; border-radius: 20px; padding: 8px 16px;
+  font-weight: 700; cursor: grab; user-select: none;
+  font-size: 0.95rem; transition: all 0.2s;
+}
+.reorder-word.placed { opacity: 0.4; cursor: default; }
+.reorder-drop {
+  border: 2px dashed var(--orange); border-radius: 12px;
+  min-height: 54px; padding: 10px; display: flex;
+  flex-wrap: wrap; gap: 8px; align-items: center;
+  background: #FFF9F0;
+}
+.placed-word {
+  background: linear-gradient(135deg, var(--orange), var(--accent));
+  color: white; border-radius: 16px; padding: 7px 14px;
+  font-weight: 700; cursor: pointer; font-size: 0.9rem;
+}
+
+/* ===== WORD-PICTURE MATCH ===== */
+.wp-container {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.wp-images { display: flex; flex-direction: column; gap: 10px; }
+.wp-img-item {
+  background: white; border: 3px solid #D6EAF8;
+  border-radius: 14px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  font-weight: 700; font-size: 1.1rem;
+  transition: border-color 0.2s;
+}
+.wp-img-item.wp-matched { border-color: var(--correct); background: #E8F5E9; }
+.wp-img-item .big-icon { font-size: 2.5rem; }
+.wp-words-list { display: flex; flex-direction: column; gap: 10px; }
+.wp-word {
+  background: white; border: 2.5px solid #D6EAF8;
+  border-radius: 12px; padding: 12px; text-align: center;
+  font-weight: 800; cursor: pointer; transition: all 0.2s;
+}
+.wp-word:hover { border-color: var(--purple); background: #F0E6FF; }
+.wp-word.selected { border-color: var(--purple); background: #F0E6FF; }
+.wp-word.wp-used { opacity: 0.4; pointer-events: none; }
+
+/* ===== GAMIFIED / QUIZ ===== */
+.quiz-scene {
+  background: linear-gradient(135deg, #0F2027, #203A43, #2C5364);
+  border-radius: var(--radius); padding: 30px;
+  color: white; text-align: center;
+}
+.quiz-scene h2 { font-family: 'Baloo 2', cursive; font-size: 1.8rem; margin-bottom: 6px; }
+.quiz-lives { font-size: 1.5rem; margin: 8px 0; }
+.quiz-score-display { font-size: 1.3rem; font-weight: 800; color: var(--sunny); }
+.quiz-img { font-size: 5rem; margin: 20px 0; animation: bounce 0.5s ease; }
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.quiz-q { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; opacity: 0.95; }
+.quiz-opts {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin-bottom: 16px;
+}
+.quiz-opt {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 14px; padding: 14px;
+  cursor: pointer; font-family: 'Nunito', sans-serif;
+  font-weight: 700; color: white; font-size: 1rem;
+  transition: all 0.2s;
+}
+.quiz-opt:hover { background: rgba(255,255,255,0.2); border-color: var(--sunny); }
+.quiz-opt.qcorrect { background: rgba(76,175,80,0.4); border-color: #4CAF50; }
+.quiz-opt.qwrong { background: rgba(231,76,60,0.3); border-color: #E74C3C; }
+.quiz-feedback {
+  font-size: 1.3rem; font-weight: 800; margin: 10px 0;
+  min-height: 36px;
+}
+.quiz-next {
+  background: linear-gradient(135deg, var(--sunny), var(--orange));
+  color: white; border: none; border-radius: 30px;
+  padding: 12px 32px; font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 1.05rem; cursor: pointer;
+  transition: all 0.2s;
+}
+.quiz-next:hover { transform: scale(1.05); }
+.quiz-progress-bar {
+  background: rgba(255,255,255,0.15); border-radius: 20px;
+  height: 10px; margin-bottom: 16px; overflow: hidden;
+}
+.quiz-progress-fill {
+  background: linear-gradient(90deg, var(--teal), var(--sunny));
+  height: 100%; border-radius: 20px; transition: width 0.4s ease;
+}
+
+/* ===== FINAL REVIEW ===== */
+.final-card {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: var(--radius); padding: 30px; color: white;
+  text-align: center;
+}
+.final-card h2 { font-family: 'Baloo 2', cursive; font-size: 2rem; margin-bottom: 8px; }
+.final-result {
+  background: rgba(255,255,255,0.15);
+  border-radius: var(--radius-sm); padding: 20px;
+  margin-top: 16px; font-size: 1.3rem; font-weight: 800;
+}
+
+/* ===== CERT ===== */
+#certificate {
+  background: linear-gradient(135deg, #FFFDE7, #FFF9C4);
+  border: 6px solid var(--sunny); border-radius: var(--radius);
+  padding: 40px; text-align: center; margin-top: 20px;
+  display: none;
+}
+#certificate h2 {
+  font-family: 'Baloo 2', cursive; font-size: 2.2rem; color: var(--orange);
+}
+#certificate p { font-size: 1.1rem; color: var(--text-dark); margin: 8px 0; }
+
+/* ===== ANSWER KEY ===== */
+#answer-key { display: none; }
+.ak-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.ak-num { background: var(--rainy); color: white; width: 28px; height: 28px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem; flex-shrink: 0; }
+.ak-ans { font-weight: 700; color: var(--text-dark); }
+
+/* ===== UTILS ===== */
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.flex-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.chip {
+  background: linear-gradient(135deg, var(--rainy), var(--purple));
+  color: white; border-radius: 20px; padding: 4px 14px;
+  font-size: 0.85rem; font-weight: 700;
+}
+.divider {
+  border: none; border-top: 2px dashed rgba(74,144,217,0.25);
+  margin: 30px 0;
+}
+
+/* ===== SECTION COLORS ===== */
+#vocab .section-title { color: #FF6B6B; }
+#grammar .section-title { color: #9B59B6; }
+#activities .section-title { color: #FF8C00; }
+#listening .section-title { color: #1ABC9C; }
+#reading .section-title { color: #E67E22; }
+#game .section-title { color: #3498DB; }
+#review .section-title { color: #8E44AD; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 700px) {
+  .welcome-hero h1 { font-size: 2rem; }
+  .match-grid { grid-template-columns: 1fr; }
+  .wp-container { grid-template-columns: 1fr; }
+  .quiz-opts { grid-template-columns: 1fr; }
+  .flashcard-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}
+
+/* ===== CONFETTI ===== */
+.confetti-piece {
+  position: fixed; top: -10px; border-radius: 3px;
+  animation: confettiFall linear forwards;
+  pointer-events: none; z-index: 9999;
+}
+@keyframes confettiFall {
+  from { transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ANIMATED BG CLOUDS -->
+<div class="bg-clouds" id="bgClouds"></div>
+
+<!-- NAVIGATION -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <span class="nav-logo">🌈 Weather World</span>
+    <button class="nav-btn active" onclick="scrollToSection('welcome')">🏠 Welcome</button>
+    <button class="nav-btn" onclick="scrollToSection('vocab')">📚 Vocabulary</button>
+    <button class="nav-btn" onclick="scrollToSection('grammar')">✏️ Grammar</button>
+    <button class="nav-btn" onclick="scrollToSection('activities')">🎯 Activities</button>
+    <button class="nav-btn" onclick="scrollToSection('listening')">🎧 Listening</button>
+    <button class="nav-btn" onclick="scrollToSection('reading')">📖 Reading</button>
+    <button class="nav-btn" onclick="scrollToSection('game')">🎮 Game</button>
+    <button class="nav-btn" onclick="scrollToSection('review')">⭐ Review</button>
+    <button class="nav-btn" onclick="toggleAnswerKey()" style="color:#FF6B6B;">🔑 Key</button>
+  </div>
+</nav>
+
+<!-- SCORE BAR -->
+<div id="score-bar">
+  <div class="score-inner">
+    <div class="score-display">
+      <span class="star-count">⭐</span>
+      <span id="star-display">0</span> stars
+    </div>
+    <div class="progress-wrap">
+      <div id="progress-bar"></div>
+    </div>
+    <div id="badge-area"></div>
+    <button class="btn btn-warn" onclick="restartAll()" style="font-size:0.82rem;padding:7px 16px;">🔄 Restart</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ==============================
+     SECTION 1: WELCOME
+     ============================== -->
+<section class="section" id="welcome">
+  <div class="welcome-hero">
+    <div class="emoji-row">🌞 ⛈️ ❄️ 🌈 🌬️ ⛅</div>
+    <h1>Weather World!</h1>
+    <p>Hello, young learner! 👋 Welcome to an exciting English adventure. Today we learn about <strong>weather</strong> and how to describe what is happening around us!</p>
+    <p style="font-size:0.95rem;opacity:0.85;">(¡Hola! Hoy aprenderemos vocabulario del clima y el Presente Continuo en inglés.)</p>
+  </div>
+
+  <div class="intro-cards mt-16">
+    <div class="intro-card">
+      <div class="ic-icon">📚</div>
+      <h3>Learn Vocabulary</h3>
+      <p>Weather words with pictures and audio</p>
+    </div>
+    <div class="intro-card">
+      <div class="ic-icon">✏️</div>
+      <h3>Learn Grammar</h3>
+      <p>Present Continuous: am/is/are + verb-ing</p>
+    </div>
+    <div class="intro-card">
+      <div class="ic-icon">🎯</div>
+      <h3>Do Activities</h3>
+      <p>Fill blanks, match, drag & drop, and more!</p>
+    </div>
+    <div class="intro-card">
+      <div class="ic-icon">🎮</div>
+      <h3>Play & Win Stars</h3>
+      <p>Collect ⭐ stars and earn badges!</p>
+    </div>
+  </div>
+
+  <div class="card mt-16">
+    <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">📋 How to use this website:</h3>
+    <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:0.95rem;">
+      <li>Use the <strong>menu at the top</strong> to jump to any section.</li>
+      <li>Read the instructions carefully before each activity.</li>
+      <li>Click the <strong>🔊 audio buttons</strong> to hear words and sentences.</li>
+      <li>Complete each activity and collect <strong>⭐ stars</strong>!</li>
+      <li>Use the <strong>🔄 Restart</strong> button to try again.</li>
+    </ol>
+    <p class="spanish-note">📝 Instrucciones: Lee con cuidado. Haz clic en los botones. ¡Gana estrellas!</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ==============================
+     SECTION 2: VOCABULARY
+     ============================== -->
+<section class="section" id="vocab">
+  <div class="section-title">☀️ Weather Vocabulary</div>
+  <p class="section-sub">Click on a flashcard to hear the word! (Haz clic en la tarjeta para escuchar la palabra)</p>
+
+  <div class="flashcard-grid" id="flashcard-grid">
+    <!-- Filled by JS -->
+  </div>
+
+  <div class="card mt-16">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 1</span>
+      <strong>🧠 Vocabulary Review – Fill in the Word!</strong>
+    </div>
+    <p style="font-size:0.9rem;margin-bottom:16px;color:var(--text-mid);">Look at the emoji and write the correct weather word. (Mira el emoji y escribe la palabra correcta)</p>
+    <div id="vocab-review">
+      <!-- Filled by JS -->
+    </div>
+    <button class="btn btn-primary mt-12" onclick="checkVocabReview()">✅ Check Answers</button>
+    <div class="feedback-msg" id="vocab-review-feedback"></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ==============================
+     SECTION 3: GRAMMAR
+     ============================== -->
+<section class="section" id="grammar">
+  <div class="section-title">✏️ Present Continuous</div>
+  <p class="section-sub">Learn how to describe what is happening now! (Aprende a describir lo que está pasando ahora)</p>
+
+  <div class="grammar-box">
+    <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:12px;">📐 The Formula:</h3>
+    <div class="grammar-formula">
+      <div class="gf-part" style="background:linear-gradient(135deg,#EBF5FB,#D6EAF8);">
+        Subject<br><span class="gf-sub">I / You / He / She / It / We / They</span>
+      </div>
+      <span class="gf-plus">+</span>
+      <div class="gf-part" style="background:linear-gradient(135deg,#F0E6FF,#E8D5F5);">
+        am / is / are<br><span class="gf-sub">(verb "to be")</span>
+      </div>
+      <span class="gf-plus">+</span>
+      <div class="gf-part" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);">
+        verb + ing<br><span class="gf-sub">(action happening now)</span>
+      </div>
+    </div>
+    <p class="spanish-note">📝 Usamos "am/is/are" + verbo-ing para hablar de acciones que ocurren AHORA mismo.</p>
+    <div class="pro-tip">
+      💡 <strong>Remember:</strong> Use <em>am</em> with "I" · Use <em>is</em> with He/She/It · Use <em>are</em> with You/We/They
+      <br><span style="font-size:0.82rem;color:var(--text-mid);">(Recuerda: "am" con "I", "is" con He/She/It, "are" con You/We/They)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-weight:800;margin-bottom:14px;">🌦️ Weather Examples:</h3>
+    <div class="example-sentences">
+      <div class="ex-sent"><span class="icon">☔</span><div><span class="sent"><em>It is raining.</em></span><br><span style="font-size:0.82rem;color:var(--text-mid);">It + is + rain<b>ing</b> → Está lloviendo.</span></div></div>
+      <div class="ex-sent"><span class="icon">☀️</span><div><span class="sent"><em>The sun is shining.</em></span><br><span style="font-size:0.82rem;color:var(--text-mid);">The sun + is + shin<b>ing</b> → El sol está brillando.</span></div></div>
+      <div class="ex-sent"><span class="icon">💨</span><div><span class="sent"><em>The wind is blowing.</em></span><br><span style="font-size:0.82rem;color:var(--text-mid);">The wind + is + blow<b>ing</b> → El viento está soplando.</span></div></div>
+      <div class="ex-sent"><span class="icon">❄️</span><div><span class="sent"><em>It is snowing.</em></span><br><span style="font-size:0.82rem;color:var(--text-mid);">It + is + snow<b>ing</b> → Está nevando.</span></div></div>
+      <div class="ex-sent"><span class="icon">⛈️</span><div><span class="sent"><em>It is storming outside.</em></span><br><span style="font-size:0.82rem;color:var(--text-mid);">It + is + storm<b>ing</b> → Hay una tormenta afuera.</span></div></div>
+      <div class="ex-sent"><span class="icon">☁️</span><div><span class="sent"><em>The clouds are moving.</em></span><br><span style="font-size:0.82rem;color:var(--text-mid);">The clouds + are + mov<b>ing</b> → Las nubes se están moviendo.</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 2</span>
+      <strong>🔀 Build the Sentence – Drag & Drop!</strong>
+    </div>
+    <p style="font-size:0.9rem;margin-bottom:16px;color:var(--text-mid);">Drag the words to make a correct Present Continuous sentence. (Arrastra las palabras para formar la oración)</p>
+    <div id="drag-drop-activity"></div>
+    <button class="btn btn-primary mt-12" onclick="checkDragDrop()">✅ Check Sentences</button>
+    <div class="feedback-msg" id="dd-feedback"></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ==============================
+     SECTION 4: ACTIVITIES
+     ============================== -->
+<section class="section" id="activities">
+  <div class="section-title">🎯 Interactive Activities</div>
+  <p class="section-sub">Practice with fun exercises! (¡Practica con ejercicios divertidos!)</p>
+
+  <!-- A: Fill in the Blanks -->
+  <div class="card">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 3</span>
+      <strong>📝 Fill in the Blanks!</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:14px;">Write the correct form of the verb to complete the sentence. (Escribe la forma correcta del verbo)</p>
+    <div id="fib-activity"></div>
+    <button class="btn btn-primary mt-12" onclick="checkFIB()">✅ Check Answers</button>
+    <div class="feedback-msg" id="fib-feedback"></div>
+  </div>
+
+  <!-- B: Matching -->
+  <div class="card">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 4</span>
+      <strong>🔗 Match the Sentence!</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:14px;">Click a sentence on the left, then click the matching image on the right. (Haz clic en la frase y luego en la imagen correcta)</p>
+    <div class="match-grid" id="match-activity"></div>
+    <div class="feedback-msg" id="match-feedback"></div>
+  </div>
+
+  <!-- C: Multiple Choice -->
+  <div class="card">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 5</span>
+      <strong>🔘 Multiple Choice!</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:14px;">Choose the correct answer. (Elige la respuesta correcta)</p>
+    <div id="mc-activity"></div>
+  </div>
+
+  <!-- D: Sentence Reorder -->
+  <div class="card">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 6</span>
+      <strong>🔀 Sentence Reorder!</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:14px;">Click the words in the correct order to make a sentence. (Haz clic en las palabras en el orden correcto)</p>
+    <div id="reorder-activity"></div>
+    <button class="btn btn-primary mt-12" onclick="checkReorder()">✅ Check Order</button>
+    <div class="feedback-msg" id="reorder-feedback"></div>
+  </div>
+
+  <!-- E: True or False -->
+  <div class="card">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 7</span>
+      <strong>✅❌ True or False?</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:14px;">Read and decide: is it true or false? (Lee y decide: ¿es verdadero o falso?)</p>
+    <div id="tf-activity"></div>
+  </div>
+
+  <!-- F: Word-Picture Match -->
+  <div class="card">
+    <div class="activity-header">
+      <span class="activity-badge">ACTIVITY 8</span>
+      <strong>🖼️ Word–Picture Match!</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:14px;">Click a word, then click the matching picture. (Haz clic en la palabra y luego en la imagen)</p>
+    <div class="wp-container" id="wp-activity"></div>
+    <div class="feedback-msg" id="wp-feedback"></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ==============================
+     SECTION 5: LISTENING
+     ============================== -->
+<section class="section" id="listening">
+  <div class="section-title">🎧 Listening Activities</div>
+  <p class="section-sub">Listen and answer! (¡Escucha y responde!)</p>
+
+  <div id="listening-activities"></div>
+</section>
+
+<hr class="divider">
+
+<!-- ==============================
+     SECTION 6: READING
+     ============================== -->
+<section class="section" id="reading">
+  <div class="section-title">📖 Reading Comprehension</div>
+  <p class="section-sub">Read the texts and answer the questions! (¡Lee los textos y responde las preguntas!)</p>
+
+  <div id="reading-activities"></div>
+</section>
+
+<hr class="divider">
+
+<!-- ==============================
+     SECTION 7: GAME
+     ============================== -->
+<section class="section" id="game">
+  <div class="section-title">🎮 Weather Quiz Game!</div>
+  <p class="section-sub">Answer questions and collect stars! ⭐ (¡Responde preguntas y colecciona estrellas!)</p>
+
+  <div class="quiz-scene" id="quiz-scene">
+    <div id="quiz-content">
+      <h2>🌦️ Weather Quiz!</h2>
+      <p>Answer 10 questions about weather and grammar.<br><span style="opacity:0.7;font-size:0.9rem;">(Responde 10 preguntas sobre el clima y gramática)</span></p>
+      <div style="margin:20px 0;font-size:3rem;">🌈</div>
+      <button class="quiz-next" onclick="startQuiz()">▶ START GAME</button>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ==============================
+     SECTION 8: FINAL REVIEW
+     ============================== -->
+<section class="section" id="review">
+  <div class="section-title">⭐ Final Review Challenge!</div>
+  <p class="section-sub">Show what you know! (¡Demuestra lo que sabes!)</p>
+
+  <div id="final-review-activity"></div>
+
+  <div id="certificate">
+    <div style="font-size:3rem;margin-bottom:10px;">🏆🌈⭐</div>
+    <h2>Certificate of Achievement!</h2>
+    <p style="font-size:1.2rem;font-weight:800;color:var(--rainy);" id="cert-name">Congratulations, Weather Expert!</p>
+    <p>You have completed the <strong>Weather World</strong> English lesson!</p>
+    <p>You practiced: Weather Vocabulary · Present Continuous · Reading · Listening</p>
+    <p style="margin-top:12px;font-size:0.9rem;color:var(--text-mid);">¡Felicitaciones! Completaste la lección de inglés sobre el clima. 🌍</p>
+    <p id="cert-stars" style="font-size:1.5rem;margin-top:8px;"></p>
+  </div>
+
+  <!-- ANSWER KEY (hidden) -->
+  <div id="answer-key" class="card mt-16">
+    <h3 style="font-weight:800;font-size:1.2rem;margin-bottom:16px;">🔑 Teacher Answer Key</h3>
+    <div id="ak-content"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// =========================================================
+// GLOBAL STATE
+// =========================================================
+let totalStars = 0;
+let maxStars = 0;
+let badges = [];
+const speechSynth = window.speechSynthesis;
+
+function speak(text, rate=0.88) {
+  if (!speechSynth) return;
+  speechSynth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = rate; u.pitch = 1.1; u.lang = 'en-US';
+  speechSynth.speak(u);
+}
+
+function addStars(n, activityId) {
+  totalStars += n;
+  maxStars += (activityId ? 0 : n);
+  document.getElementById('star-display').textContent = totalStars;
+  const pct = Math.min(100, Math.round((totalStars / Math.max(maxStars, 50)) * 100));
+  document.getElementById('progress-bar').style.width = pct + '%';
+  confetti(8);
+}
+
+function earnBadge(name, emoji) {
+  if (badges.includes(name)) return;
+  badges.push(name);
+  const ba = document.getElementById('badge-area');
+  const b = document.createElement('div');
+  b.className = 'badge';
+  b.textContent = emoji + ' ' + name;
+  ba.appendChild(b);
+  speak('Great job! You earned the ' + name + ' badge!');
+}
+
+function showFeedback(elId, correct, correctMsg='', wrongMsg='') {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.style.display = 'block';
+  if (correct) {
+    el.className = 'feedback-msg feedback-correct';
+    el.textContent = correctMsg || randomPraise();
+  } else {
+    el.className = 'feedback-msg feedback-wrong';
+    el.textContent = wrongMsg || '❌ Not quite! Try again. (Inténtalo de nuevo)';
+  }
+}
+
+const praises = ['🎉 Excellent! Amazing work!','⭐ Great job! You are a star!','🌟 Perfect! Keep it up!','🏆 Fantastic! Well done!','👏 Brilliant! You are a weather expert!'];
+function randomPraise() { return praises[Math.floor(Math.random()*praises.length)]; }
+
+function confetti(count=12) {
+  const colors = ['#FFD700','#FF6B6B','#4A90D9','#4CAF50','#9B59B6','#FF8C00','#1ABC9C'];
+  for (let i=0;i<count;i++) {
+    const el = document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3000);
+  }
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent.toLowerCase().includes(id.toLowerCase()) || (id==='welcome'&&b.textContent.includes('Welcome')));
+  });
+}
+
+// =========================================================
+// BACKGROUND CLOUDS
+// =========================================================
+(function buildClouds() {
+  const c = document.getElementById('bgClouds');
+  for(let i=0;i<6;i++){
+    const d=document.createElement('div');
+    const w=120+Math.random()*180, h=40+Math.random()*50;
+    d.className='cloud-bg';
+    d.style.cssText=`width:${w}px;height:${h}px;top:${Math.random()*85}%;animation-duration:${30+Math.random()*40}s;animation-delay:${-Math.random()*40}s;`;
+    c.appendChild(d);
+  }
+})();
+
+// =========================================================
+// VOCABULARY DATA
+// =========================================================
+const weatherWords = [
+  {word:'Sunny',icon:'☀️',color:'#FFF9C4',translation:'Soleado',example:'It is sunny today.',sentence:'It is shining.'},
+  {word:'Rainy',icon:'🌧️',color:'#EBF5FB',translation:'Lluvioso',example:'It is rainy outside.',sentence:'It is raining.'},
+  {word:'Windy',icon:'💨',color:'#E8F4FD',translation:'Ventoso',example:'It is very windy!',sentence:'The wind is blowing.'},
+  {word:'Cloudy',icon:'☁️',color:'#F2F3F4',translation:'Nublado',example:'The sky is cloudy.',sentence:'The clouds are moving.'},
+  {word:'Stormy',icon:'⛈️',color:'#EAECEE',translation:'Tormentoso',example:'It is stormy tonight.',sentence:'It is storming.'},
+  {word:'Snowy',icon:'❄️',color:'#EBF5FB',translation:'Nevado',example:'It is snowy in winter.',sentence:'It is snowing.'},
+  {word:'Hot',icon:'🌡️',color:'#FDEDEC',translation:'Caliente/Caluroso',example:'It is very hot today!',sentence:'It is hot.'},
+  {word:'Cold',icon:'🥶',color:'#EBF5FB',translation:'Frío',example:'It is cold outside.',sentence:'It is cold and freezing.'},
+];
+
+// BUILD FLASHCARDS
+(function buildFlashcards() {
+  const grid = document.getElementById('flashcard-grid');
+  weatherWords.forEach(w => {
+    const fc = document.createElement('div');
+    fc.className = 'flashcard';
+    fc.style.background = w.color;
+    fc.innerHTML = `
+      <span class="fc-icon">${w.icon}</span>
+      <div class="fc-word">${w.word}</div>
+      <div class="fc-translation">${w.translation}</div>
+      <div class="fc-example">"${w.example}"</div>
+      <button class="audio-btn" onclick="event.stopPropagation();speak('${w.word}. ${w.example}')">🔊 Listen</button>
+    `;
+    fc.addEventListener('click', () => speak(w.word + '. ' + w.example));
+    grid.appendChild(fc);
+  });
+})();
+
+// =========================================================
+// VOCAB REVIEW
+// =========================================================
+const vocabReviewData = [
+  {emoji:'☀️',answer:'sunny'},
+  {emoji:'🌧️',answer:'rainy'},
+  {emoji:'💨',answer:'windy'},
+  {emoji:'❄️',answer:'snowy'},
+  {emoji:'⛈️',answer:'stormy'},
+  {emoji:'☁️',answer:'cloudy'},
+];
+let vocabReviewDone = false;
+(function buildVocabReview() {
+  const el = document.getElementById('vocab-review');
+  vocabReviewData.forEach((item,i) => {
+    el.innerHTML += `
+      <div class="fib-sentence">
+        ${i+1}. The weather is <span style="font-size:1.5rem">${item.emoji}</span>. It is 
+        <input class="fib-input" id="vr-${i}" placeholder="...?" autocomplete="off">
+      </div>
+    `;
+  });
+})();
+
+function checkVocabReview() {
+  if(vocabReviewDone) return;
+  let correct=0;
+  vocabReviewData.forEach((item,i) => {
+    const inp = document.getElementById('vr-'+i);
+    if(inp.value.trim().toLowerCase()===item.answer){
+      inp.classList.add('correct'); correct++;
+    } else {
+      inp.classList.add('wrong');
+    }
+  });
+  const allGood = correct===vocabReviewData.length;
+  showFeedback('vocab-review-feedback', allGood,
+    `🌟 ${correct}/${vocabReviewData.length} correct! ${allGood?'Perfect score!':'Well done!'}`,
+    `❌ ${correct}/${vocabReviewData.length} correct. Check the red answers and try again!`);
+  if(correct>0) { addStars(correct); if(allGood){earnBadge('Vocab Star','📚');vocabReviewDone=true;} }
+}
+
+// =========================================================
+// DRAG & DROP (Grammar section)
+// =========================================================
+const ddSentences = [
+  {words:['It','is','raining','outside'], correct:'It is raining outside'},
+  {words:['The','sun','is','shining'], correct:'The sun is shining'},
+  {words:['We','are','wearing','coats'], correct:'We are wearing coats'},
+];
+let ddState = ddSentences.map(()=>[]); 
+let ddDone = false;
+
+(function buildDragDrop() {
+  const el = document.getElementById('drag-drop-activity');
+  ddSentences.forEach((s,si) => {
+    const shuffled = [...s.words].sort(()=>Math.random()-0.5);
+    el.innerHTML += `
+      <div style="margin-bottom:20px;">
+        <div style="font-size:0.85rem;font-weight:700;color:var(--text-mid);margin-bottom:8px;">Sentence ${si+1}:</div>
+        <div class="drag-zone" id="dz-source-${si}">${shuffled.map(w=>`<span class="drag-word" draggable="true" data-word="${w}" data-si="${si}">${w}</span>`).join('')}</div>
+        <div class="drop-zone" id="dz-drop-${si}" data-si="${si}">Drop words here in order ↓</div>
+      </div>
+    `;
+  });
+  // Events
+  document.querySelectorAll('.drag-word').forEach(el=>{
+    el.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text/plain',JSON.stringify({word:el.dataset.word,si:el.dataset.si}));
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.drop-zone').forEach(zone=>{
+    zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover');});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+    zone.addEventListener('drop',e=>{
+      e.preventDefault(); zone.classList.remove('dragover');
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      const si=parseInt(data.si);
+      if(parseInt(zone.dataset.si)!==si) return;
+      ddState[si].push(data.word);
+      const source=document.getElementById('dz-source-'+si);
+      source.querySelectorAll('.drag-word').forEach(dw=>{
+        if(dw.dataset.word===data.word&&!dw.classList.contains('used')){
+          dw.classList.add('used'); dw.style.opacity='0.3'; dw.draggable=false;
+          dw.setAttribute('data-used','1');
+          return;
+        }
+      });
+      const span=document.createElement('span');
+      span.className='dropped-word';
+      span.textContent=data.word;
+      span.title='Click to remove';
+      span.onclick=()=>{
+        ddState[si]=ddState[si].filter((_,idx)=>idx!==ddState[si].lastIndexOf(data.word));
+        span.remove();
+        source.querySelectorAll('.drag-word').forEach(dw=>{
+          if(dw.dataset.word===data.word&&dw.getAttribute('data-used')==='1'){
+            dw.classList.remove('used'); dw.style.opacity='1'; dw.draggable=true;
+            dw.removeAttribute('data-used'); return;
+          }
+        });
+      };
+      if(zone.children.length===0||(zone.children.length===1&&zone.children[0].textContent.includes('Drop'))) zone.innerHTML='';
+      zone.appendChild(span);
+    });
+  });
+})();
+
+function checkDragDrop() {
+  if(ddDone) return;
+  let correct=0;
+  ddSentences.forEach((s,si)=>{
+    const zone=document.getElementById('dz-drop-'+si);
+    const result=ddState[si].join(' ');
+    if(result===s.correct){ zone.style.border='2px solid var(--correct)'; zone.style.background='#E8F5E9'; correct++; }
+    else { zone.style.border='2px solid var(--wrong)'; zone.style.background='#FFEBEE'; }
+  });
+  const allGood=correct===ddSentences.length;
+  showFeedback('dd-feedback',allGood,
+    `🎉 ${correct}/${ddSentences.length} correct sentences! ${allGood?'Amazing!':''}`,
+    `❌ ${correct}/${ddSentences.length} correct. Look at the formula again and try!`);
+  if(correct>0){addStars(correct*2);if(allGood){earnBadge('Grammar Wizard','✏️');ddDone=true;}}
+}
+
+// =========================================================
+// FILL IN THE BLANKS (Activities)
+// =========================================================
+const fibData = [
+  {before:'It',verb:'rain',after:'heavily today.',ans:'is raining',hint:'is/are raining'},
+  {before:'The children',verb:'play',after:'in the park.',ans:'are playing',hint:'is/are playing'},
+  {before:'She',verb:'wear',after:'a raincoat.',ans:'is wearing',hint:'is/are wearing'},
+  {before:'The sun',verb:'shine',after:'brightly.',ans:'is shining',hint:'is/are shining'},
+  {before:'We',verb:'watch',after:'the storm from the window.',ans:'are watching',hint:'is/are watching'},
+];
+let fibDone=false;
+(function buildFIB(){
+  const el=document.getElementById('fib-activity');
+  fibData.forEach((item,i)=>{
+    el.innerHTML+=`
+      <div class="fib-sentence">
+        ${i+1}. ${item.before} <input class="fib-input" id="fib-${i}" placeholder="${item.hint}" style="width:160px" autocomplete="off"> ${item.after}
+      </div>`;
+  });
+})();
+
+function checkFIB(){
+  if(fibDone)return;
+  let correct=0;
+  fibData.forEach((item,i)=>{
+    const inp=document.getElementById('fib-'+i);
+    if(inp.value.trim().toLowerCase()===item.ans){inp.classList.add('correct');correct++;}
+    else inp.classList.add('wrong');
+  });
+  const allGood=correct===fibData.length;
+  showFeedback('fib-feedback',allGood,
+    `⭐ ${correct}/${fibData.length} correct! ${allGood?'You are a Present Continuous master!':''}`,
+    `❌ ${correct}/${fibData.length} correct. Remember: Subject + am/is/are + verb-ing`);
+  if(correct>0){addStars(correct);if(allGood){earnBadge('Sentence Builder','🔨');fibDone=true;}}
+}
+
+// =========================================================
+// MATCHING (sentence ↔ emoji)
+// =========================================================
+const matchData = [
+  {sentence:'It is raining.',icon:'🌧️'},
+  {sentence:'The sun is shining.',icon:'☀️'},
+  {sentence:'It is snowing.',icon:'❄️'},
+  {sentence:'The wind is blowing.',icon:'💨'},
+  {sentence:'It is storming.',icon:'⛈️'},
+  {sentence:'It is cloudy.',icon:'☁️'},
+];
+let matchState={selectedLeft:null,selectedRight:null,matched:[]};
+(function buildMatch(){
+  const el=document.getElementById('match-activity');
+  const left=document.createElement('div'); left.className='match-col';
+  const right=document.createElement('div'); right.className='match-col';
+  const shuffledIcons=[...matchData.map(m=>m.icon)].sort(()=>Math.random()-0.5);
+  matchData.forEach((m,i)=>{
+    const li=document.createElement('div');
+    li.className='match-item'; li.dataset.idx=i; li.dataset.side='left'; li.textContent=m.sentence;
+    li.addEventListener('click',()=>onMatchClick(li,'left',i));
+    left.appendChild(li);
+  });
+  shuffledIcons.forEach((icon,i)=>{
+    const ri=document.createElement('div');
+    ri.className='match-item'; ri.dataset.icon=icon; ri.dataset.side='right'; ri.textContent=icon;
+    ri.style.fontSize='1.8rem';
+    ri.addEventListener('click',()=>onMatchClick(ri,'right',icon));
+    right.appendChild(ri);
+  });
+  el.appendChild(left); el.appendChild(right);
+})();
+
+function onMatchClick(el,side,id){
+  if(el.classList.contains('matched'))return;
+  if(side==='left'){
+    document.querySelectorAll('.match-item[data-side="left"]').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected'); matchState.selectedLeft={el,id};
+  } else {
+    document.querySelectorAll('.match-item[data-side="right"]').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected'); matchState.selectedRight={el,icon:id};
+  }
+  if(matchState.selectedLeft&&matchState.selectedRight){
+    const correctIcon=matchData[matchState.selectedLeft.id].icon;
+    if(matchState.selectedRight.icon===correctIcon){
+      matchState.selectedLeft.el.classList.replace('selected','matched');
+      matchState.selectedRight.el.classList.replace('selected','matched');
+      matchState.matched.push(matchState.selectedLeft.id);
+      speak('Correct! '+matchData[matchState.selectedLeft.id].sentence);
+      addStars(1);
+      if(matchState.matched.length===matchData.length){
+        showFeedback('match-feedback',true,'🏆 All matched! You are a matching champion!');
+        earnBadge('Match Master','🔗');
+      }
+    } else {
+      matchState.selectedLeft.el.classList.add('wrong-match');
+      matchState.selectedRight.el.classList.add('wrong-match');
+      setTimeout(()=>{
+        matchState.selectedLeft.el.classList.remove('wrong-match','selected');
+        matchState.selectedRight.el.classList.remove('wrong-match','selected');
+      },800);
+    }
+    matchState.selectedLeft=null; matchState.selectedRight=null;
+  }
+}
+
+// =========================================================
+// MULTIPLE CHOICE
+// =========================================================
+const mcData = [
+  {q:'Look: ☔☔☔ What is the weather?',icon:'☔',options:['It is sunny.','It is raining.','It is snowy.','It is windy.'],correct:1},
+  {q:'Complete: "The children ___ playing outside."',options:['am','is','are','be'],correct:2},
+  {q:'Which sentence is CORRECT?',options:['It are raining.','It is raining.','It am raining.','It rain.'],correct:1},
+  {q:'Look: ❄️❄️❄️ What is the correct sentence?',options:['It is snowing.','It is raining.','It is sunny.','It is stormy.'],correct:0},
+  {q:'Complete: "I ___ wearing a coat because it is cold."',options:['is','are','am','be'],correct:2},
+];
+(function buildMC(){
+  const el=document.getElementById('mc-activity');
+  mcData.forEach((item,qi)=>{
+    const div=document.createElement('div');
+    div.style.marginBottom='24px';
+    div.innerHTML=`<div class="mc-question">${qi+1}. ${item.q}</div>
+    <div class="mc-options">${item.options.map((opt,oi)=>
+      `<div class="mc-opt" id="mc-${qi}-${oi}" onclick="checkMC(${qi},${oi},${item.correct})">
+        <span class="opt-icon">${['🅰','🅱','🅲','🅳'][oi]}</span>${opt}</div>`
+    ).join('')}</div>`;
+    el.appendChild(div);
+  });
+})();
+
+const mcAnswered=new Set();
+function checkMC(qi,oi,correct){
+  if(mcAnswered.has(qi))return;
+  mcAnswered.add(qi);
+  const chosen=document.getElementById(`mc-${qi}-${oi}`);
+  const correctEl=document.getElementById(`mc-${qi}-${correct}`);
+  if(oi===correct){chosen.classList.add('correct-ans');speak('Correct! Well done!');addStars(1);}
+  else{chosen.classList.add('wrong-ans');correctEl.classList.add('correct-ans');speak('Not quite! The correct answer is option '+(correct+1));}
+  if(mcAnswered.size===mcData.length)earnBadge('Choice Champion','🔘');
+}
+
+// =========================================================
+// SENTENCE REORDER
+// =========================================================
+const reorderData=[
+  {words:['shining','is','The','sun'],correct:'The sun is shining'},
+  {words:['are','clouds','moving','The'],correct:'The clouds are moving'},
+  {words:['wearing','boots','is','She'],correct:'She is wearing boots'},
+];
+let reorderState=reorderData.map(()=>[]);
+let reorderDone=false;
+(function buildReorder(){
+  const el=document.getElementById('reorder-activity');
+  reorderData.forEach((item,ri)=>{
+    const shuffled=[...item.words].sort(()=>Math.random()-0.5);
+    el.innerHTML+=`
+      <div style="margin-bottom:20px;">
+        <div style="font-size:0.85rem;font-weight:700;color:var(--text-mid);margin-bottom:8px;">Sentence ${ri+1}:</div>
+        <div class="reorder-words" id="rw-source-${ri}">${shuffled.map(w=>`<span class="reorder-word" id="rw-${ri}-${w.replace(/[^a-z]/gi,'_')}" onclick="placeWord(${ri},'${w}',this)">${w}</span>`).join('')}</div>
+        <div class="reorder-drop" id="rw-drop-${ri}"><span style="color:var(--text-mid);font-size:0.9rem;">Click words in the correct order ↑</span></div>
+      </div>`;
+  });
+})();
+
+function placeWord(ri,word,el){
+  if(el.classList.contains('placed'))return;
+  el.classList.add('placed');
+  reorderState[ri].push(word);
+  const drop=document.getElementById('rw-drop-'+ri);
+  if(drop.children.length===1&&drop.children[0].tagName==='SPAN') drop.innerHTML='';
+  const pw=document.createElement('span');
+  pw.className='placed-word'; pw.textContent=word;
+  pw.title='Click to remove';
+  pw.onclick=()=>{
+    reorderState[ri]=reorderState[ri].filter((_,idx)=>idx!==reorderState[ri].lastIndexOf(word));
+    pw.remove();
+    el.classList.remove('placed');
+    if(drop.children.length===0) drop.innerHTML='<span style="color:var(--text-mid);font-size:0.9rem;">Click words in the correct order ↑</span>';
+  };
+  drop.appendChild(pw);
+}
+
+function checkReorder(){
+  if(reorderDone)return;
+  let correct=0;
+  reorderData.forEach((item,ri)=>{
+    const drop=document.getElementById('rw-drop-'+ri);
+    const result=reorderState[ri].join(' ');
+    if(result===item.correct){drop.style.border='2px solid var(--correct)';drop.style.background='#E8F5E9';correct++;}
+    else{drop.style.border='2px solid var(--wrong)';drop.style.background='#FFEBEE';}
+  });
+  const allGood=correct===reorderData.length;
+  showFeedback('reorder-feedback',allGood,
+    `🎊 ${correct}/${reorderData.length} correct! ${allGood?'Perfect sentence order!':''}`,
+    `❌ ${correct}/${reorderData.length} correct. Remember: Subject + is/are + verb-ing!`);
+  if(correct>0){addStars(correct*2);if(allGood){earnBadge('Word Wizard','🔀');reorderDone=true;}}
+}
+
+// =========================================================
+// TRUE OR FALSE
+// =========================================================
+const tfData=[
+  {sentence:'🌧️ "It is sunny" is the correct sentence for this weather.',correct:false},
+  {sentence:'We use "is" with He, She, and It in Present Continuous.',correct:true},
+  {sentence:'"The children is playing" is a correct sentence.',correct:false},
+  {sentence:'"It is raining" uses the Present Continuous tense.',correct:true},
+  {sentence:'We add -ing to the verb in the Present Continuous.',correct:true},
+];
+const tfAnswered=new Set();
+(function buildTF(){
+  const el=document.getElementById('tf-activity');
+  tfData.forEach((item,i)=>{
+    el.innerHTML+=`
+      <div class="tf-question-wrap">
+        <div class="tf-question">${i+1}. ${item.sentence}</div>
+        <div class="tf-btns">
+          <button class="tf-btn tf-true" onclick="checkTF(${i},true,${item.correct},this)">✅ True</button>
+          <button class="tf-btn tf-false" onclick="checkTF(${i},false,${item.correct},this)">❌ False</button>
+        </div>
+        <div class="feedback-msg" id="tf-fb-${i}"></div>
+      </div>`;
+  });
+})();
+
+function checkTF(i,choice,correct,btn){
+  if(tfAnswered.has(i))return;
+  tfAnswered.add(i);
+  const isCorrect=choice===correct;
+  showFeedback('tf-fb-'+i,isCorrect,
+    '✅ Correct! '+(correct?'True – that\'s right!':'False – that\'s right!'),
+    '❌ Not quite! The correct answer is: '+(correct?'True':'False'));
+  if(isCorrect)addStars(1);
+  if(tfAnswered.size===tfData.length)earnBadge('Logic Star','💡');
+}
+
+// =========================================================
+// WORD-PICTURE MATCH
+// =========================================================
+const wpData=[
+  {icon:'☀️',word:'Sunny'},
+  {icon:'🌧️',word:'Rainy'},
+  {icon:'❄️',word:'Snowy'},
+  {icon:'💨',word:'Windy'},
+];
+let wpSelected=null; let wpMatched=[];
+(function buildWP(){
+  const el=document.getElementById('wp-activity');
+  const imgCol=document.createElement('div'); imgCol.className='wp-images';
+  const wordCol=document.createElement('div'); wordCol.className='wp-words-list';
+  wpData.forEach((item,i)=>{
+    const ic=document.createElement('div');
+    ic.className='wp-img-item'; ic.dataset.idx=i;
+    ic.innerHTML=`<span class="big-icon">${item.icon}</span><span id="wp-label-${i}" style="color:var(--text-mid);font-size:0.9rem;">_______</span>`;
+    imgCol.appendChild(ic);
+  });
+  const shuffledWords=[...wpData.map(w=>w.word)].sort(()=>Math.random()-0.5);
+  shuffledWords.forEach(w=>{
+    const wc=document.createElement('div');
+    wc.className='wp-word'; wc.dataset.word=w; wc.textContent=w;
+    wc.addEventListener('click',()=>onWPWordClick(wc,w));
+    wordCol.appendChild(wc);
+  });
+  el.appendChild(imgCol); el.appendChild(wordCol);
+  imgCol.querySelectorAll('.wp-img-item').forEach(ic=>{
+    ic.addEventListener('click',()=>onWPImgClick(ic));
+  });
+})();
+
+function onWPWordClick(el,word){
+  if(el.classList.contains('wp-used'))return;
+  document.querySelectorAll('.wp-word').forEach(w=>w.classList.remove('selected'));
+  el.classList.add('selected'); wpSelected=word;
+}
+function onWPImgClick(el){
+  if(!wpSelected)return;
+  const idx=parseInt(el.dataset.idx);
+  if(wpMatched.includes(idx))return;
+  if(wpData[idx].word===wpSelected){
+    el.classList.add('wp-matched');
+    document.getElementById('wp-label-'+idx).textContent=wpSelected;
+    document.getElementById('wp-label-'+idx).style.color='var(--correct)';
+    document.querySelectorAll('.wp-word').forEach(w=>{if(w.dataset.word===wpSelected)w.classList.add('wp-used');});
+    wpMatched.push(idx); wpSelected=null; addStars(1);
+    speak('Correct! '+wpData[idx].word);
+    if(wpMatched.length===wpData.length){showFeedback('wp-feedback',true,'🌈 All matched! You are a picture matching star!');earnBadge('Picture Pro','🖼️');}
+  } else {
+    el.style.border='3px solid var(--wrong)';
+    setTimeout(()=>el.style.border='3px solid #D6EAF8',700);
+  }
+}
+
+// =========================================================
+// LISTENING ACTIVITIES
+// =========================================================
+const listeningData=[
+  {
+    title:'Exercise 1 – Listen and Choose the Weather!',
+    text:'It is raining outside. The sky is very dark and grey.',
+    options:[{icon:'☀️',label:'Sunny',correct:false},{icon:'🌧️',label:'Rainy',correct:true},{icon:'❄️',label:'Snowy',correct:false},{icon:'💨',label:'Windy',correct:false}],
+    instruction:'Listen to the sentence, then click the correct weather picture.'
+  },
+  {
+    title:'Exercise 2 – Listen and Identify!',
+    text:'The sun is shining and the children are playing in the park.',
+    options:[{icon:'⛈️',label:'Stormy',correct:false},{icon:'☁️',label:'Cloudy',correct:false},{icon:'☀️',label:'Sunny',correct:true},{icon:'🌧️',label:'Rainy',correct:false}],
+    instruction:'Listen and choose what the weather is like.'
+  },
+  {
+    title:'Exercise 3 – Listen and Answer!',
+    text:'It is very cold today. The children are wearing hats and scarves.',
+    question:'What are the children doing?',
+    options:[{icon:'🧣',label:'Wearing hats and scarves',correct:true},{icon:'🏖️',label:'Swimming at the beach',correct:false},{icon:'☀️',label:'Playing in the sun',correct:false},{icon:'🧊',label:'Eating ice cream',correct:false}],
+    instruction:'Listen carefully. Click the correct answer.'
+  },
+];
+
+(function buildListening(){
+  const el=document.getElementById('listening-activities');
+  const listenAnswered=new Set();
+  listeningData.forEach((item,li)=>{
+    const card=document.createElement('div'); card.className='listen-card';
+    card.innerHTML=`
+      <h3>🎧 ${item.title}</h3>
+      <p style="opacity:0.75;font-size:0.88rem;margin-bottom:12px;">${item.instruction}</p>
+      ${item.question?`<p style="font-weight:700;margin-bottom:10px;font-size:1.05rem;">${item.question}</p>`:''}
+      <button class="listen-btn" onclick="speak('${item.text.replace(/'/g,"\\'")}',0.82)">
+        <div class="pulse"></div> 🔊 Listen
+      </button>
+      <div class="listen-options" id="listen-opts-${li}">
+        ${item.options.map((opt,oi)=>`
+          <div class="listen-opt" onclick="checkListen(${li},${oi},${opt.correct},this,event)" id="lo-${li}-${oi}">
+            <span class="lo-icon">${opt.icon}</span>${opt.label}
+          </div>`).join('')}
+      </div>
+      <div class="feedback-msg" id="listen-fb-${li}"></div>
+    `;
+    el.appendChild(card);
+  });
+
+  window.checkListen=function(li,oi,correct,el,ev){
+    if(document.querySelector(`[id="listen-opts-${li}"] .correct-listen`)) return;
+    if(correct){
+      el.classList.add('correct-listen'); speak('Excellent! That is correct!');
+      showFeedback('listen-fb-'+li,true,'🌟 Correct! Great listening!');
+      addStars(2);
+      if([0,1,2].every(x=>document.querySelector(`[id="listen-opts-${x}"] .correct-listen`)))
+        earnBadge('Super Listener','🎧');
+    } else {
+      el.classList.add('wrong-listen'); speak('Try again! Listen one more time.');
+      showFeedback('listen-fb-'+li,false,'❌ Not quite! Listen again and try.');
+    }
+  };
+})();
+
+// =========================================================
+// READING COMPREHENSION
+// =========================================================
+const readingData=[
+  {
+    title:'Text 1: A Rainy Day',
+    text:`Today it is rainy and cold outside. The sky is grey and the rain is falling fast. <strong>Tom is wearing his blue boots</strong> and a yellow raincoat. He is walking slowly to school. He is <strong>carrying an umbrella</strong> because it is very wet outside.`,
+    questions:[
+      {q:'What is the weather like today?',opts:['Sunny and hot','Rainy and cold','Windy and warm'],correct:1},
+      {q:'What is Tom wearing on his feet?',opts:['Sandals','Sneakers','Blue boots'],correct:2},
+      {q:'Why is Tom carrying an umbrella?',opts:['Because it is hot','Because it is very wet','Because it is windy'],correct:1},
+    ]
+  },
+  {
+    title:'Text 2: A Sunny Day at the Park',
+    text:`The sun is shining brightly today. <strong>The children are playing in the park.</strong> Maria is riding her bicycle. Pedro and Luis are kicking a football. The birds are singing in the trees. Everyone is happy because the weather is beautiful!`,
+    questions:[
+      {q:'What is Maria doing?',opts:['Playing football','Riding her bicycle','Swimming'],correct:1},
+      {q:'What are Pedro and Luis doing?',opts:['Riding bicycles','Singing songs','Kicking a football'],correct:2},
+      {q:'How is the weather?',opts:['Cold and rainy','Beautiful and sunny','Dark and stormy'],correct:1},
+    ]
+  }
+];
+const readAnswered=new Set();
+(function buildReading(){
+  const el=document.getElementById('reading-activities');
+  readingData.forEach((text,ti)=>{
+    const card=document.createElement('div'); card.className='card';
+    let html=`<h3 style="font-weight:800;font-size:1.1rem;margin-bottom:12px;">📖 ${text.title}</h3>
+      <div class="reading-text">${text.text}</div>
+      <button class="btn btn-warn mt-12" onclick="speak('${text.text.replace(/<[^>]+>/g,'').replace(/'/g,"\\'")}',0.85)" style="margin-bottom:16px;">🔊 Read Aloud</button>`;
+    text.questions.forEach((q,qi)=>{
+      const uid=`${ti}-${qi}`;
+      html+=`<div class="reading-q">${qi+1}. ${q.q}</div>
+        <div class="reading-opts">${q.opts.map((opt,oi)=>`
+          <div class="reading-opt" onclick="checkReading('${uid}',${oi},${q.correct},this)">${opt}</div>`).join('')}</div>`;
+    });
+    card.innerHTML=html;
+    el.appendChild(card);
+  });
+
+  window.checkReading=function(uid,oi,correct,el){
+    const key=uid+'-'+oi;
+    if(readAnswered.has(uid))return;
+    readAnswered.add(uid);
+    if(oi===correct){el.classList.add('correct-ans');speak('Correct!');addStars(1);}
+    else{
+      el.classList.add('wrong-ans');
+      const allOpts=el.parentElement.querySelectorAll('.reading-opt');
+      allOpts[correct].classList.add('correct-ans');
+    }
+    if(readAnswered.size>=readingData.reduce((a,t)=>a+t.questions.length,0))
+      earnBadge('Reading Star','📖');
+  };
+})();
+
+// =========================================================
+// QUIZ GAME
+// =========================================================
+const quizQuestions=[
+  {q:'What is the weather? ☀️☀️☀️',opts:['Rainy','Sunny','Cloudy','Snowy'],correct:1,icon:'☀️'},
+  {q:'Choose the correct sentence:',opts:['I are running.','She is running.','He am running.','They is running.'],correct:1,icon:'🏃'},
+  {q:'What does ❄️ mean?',opts:['Sunny','Hot','Snowy','Stormy'],correct:2,icon:'❄️'},
+  {q:'"The wind ___ blowing." Fill the gap:',opts:['am','is','are','be'],correct:1,icon:'💨'},
+  {q:'Which weather is HOT? 🌡️',opts:['Snowy','Rainy','Sunny','Stormy'],correct:2,icon:'🌡️'},
+  {q:'"We ___ wearing coats." Fill the gap:',opts:['is','am','are','be'],correct:2,icon:'🧥'},
+  {q:'What does ⛈️ mean?',opts:['Sunny','Windy','Snowy','Stormy'],correct:3,icon:'⛈️'},
+  {q:'Which sentence uses Present Continuous?',opts:['She runs fast.','He ran yesterday.','She is running.','They will run.'],correct:2,icon:'✏️'},
+  {q:'What is the weather? 🌧️🌧️',opts:['Sunny','Snowy','Rainy','Cloudy'],correct:2,icon:'🌧️'},
+  {q:'"The children ___ playing." Fill the gap:',opts:['is','am','are','be'],correct:2,icon:'👧'},
+];
+
+let quizIdx=0, quizScore=0, quizLives=3, quizActive=false, quizAnswered=false;
+
+function startQuiz(){
+  quizIdx=0; quizScore=0; quizLives=3; quizActive=true;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const el=document.getElementById('quiz-content');
+  if(quizIdx>=quizQuestions.length){
+    el.innerHTML=`
+      <h2>🏁 Quiz Complete!</h2>
+      <div style="font-size:4rem;margin:16px 0;">${quizScore>=8?'🏆':'🌟'}</div>
+      <div class="quiz-score-display">Your score: ${quizScore} / ${quizQuestions.length}</div>
+      <p style="margin:12px 0;opacity:0.85;">${quizScore>=8?'Excellent! You are a weather expert!':quizScore>=5?'Good job! Keep practicing!':'Keep trying! You can do it!'}</p>
+      <button class="quiz-next" onclick="startQuiz()">🔄 Play Again</button>
+      <button class="quiz-next" style="background:linear-gradient(135deg,var(--teal),var(--green));margin-top:8px;" onclick="showCertificate(${quizScore})">🏆 Get Certificate</button>
+    `;
+    addStars(quizScore); if(quizScore>=8)earnBadge('Quiz Champion','🎮');
+    return;
+  }
+  const q=quizQuestions[quizIdx];
+  quizAnswered=false;
+  const pct=Math.round((quizIdx/quizQuestions.length)*100);
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-weight:800;opacity:0.8;">Question ${quizIdx+1}/${quizQuestions.length}</span>
+      <span class="quiz-lives">${'❤️'.repeat(quizLives)}${'🖤'.repeat(3-quizLives)}</span>
+      <span class="quiz-score-display">⭐ ${quizScore}</span>
+    </div>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-img">${q.icon}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((opt,oi)=>`<button class="quiz-opt" onclick="answerQuiz(${oi},${q.correct},this)">${opt}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="quiz-fb"></div>
+    <button class="quiz-next" id="quiz-next-btn" onclick="nextQuizQ()" style="display:none;margin-top:10px;">Next ▶</button>
+  `;
+}
+
+function answerQuiz(oi,correct,btn){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const fb=document.getElementById('quiz-fb');
+  const nextBtn=document.getElementById('quiz-next-btn');
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.style.pointerEvents='none');
+  if(oi===correct){
+    btn.classList.add('qcorrect'); quizScore++;
+    fb.textContent=randomPraise(); fb.style.color='#4CAF50';
+    confetti(6);
+  } else {
+    btn.classList.add('qwrong');
+    document.querySelectorAll('.quiz-opt')[correct].classList.add('qcorrect');
+    quizLives--; fb.textContent='❌ Not this time! Try the next one!'; fb.style.color='#E74C3C';
+    if(quizLives<=0){ setTimeout(()=>{ document.getElementById('quiz-content').innerHTML=`<h2>😢 Game Over!</h2><div style="font-size:3rem;margin:16px 0;">💔</div><p>Score: ${quizScore}/${quizIdx+1}</p><button class="quiz-next" onclick="startQuiz()">🔄 Try Again</button>`; },1200); return; }
+  }
+  nextBtn.style.display='inline-block';
+}
+
+function nextQuizQ(){ quizIdx++; renderQuiz(); }
+
+function showCertificate(score){
+  const cert=document.getElementById('certificate');
+  cert.style.display='block';
+  document.getElementById('cert-stars').textContent='⭐'.repeat(Math.min(score,10))+' '+score+'/10';
+  cert.scrollIntoView({behavior:'smooth'});
+  confetti(30);
+  earnBadge('Graduate','🎓');
+}
+
+// =========================================================
+// FINAL REVIEW
+// =========================================================
+const finalData=[
+  {type:'mc',q:'1. ☁️☁️☁️ What is the weather?',opts:['Sunny','Cloudy','Snowy','Hot'],correct:1},
+  {type:'mc',q:'2. "She ___ dancing in the rain." Choose:',opts:['am','is','are','be'],correct:1},
+  {type:'mc',q:'3. Which sentence is Present Continuous?',opts:['It rained.','It is raining.','It will rain.','It rains.'],correct:1},
+  {type:'mc',q:'4. What does ❄️ represent?',opts:['Hot weather','Rainy weather','Snowy weather','Windy weather'],correct:2},
+  {type:'mc',q:'5. "We ___ watching the storm." Fill the gap:',opts:['is','am','are','was'],correct:2},
+  {type:'mc',q:'6. ☀️ "The sun ___ shining today."',opts:['am','are','is','be'],correct:2},
+];
+const finalAnswered=new Set();
+(function buildFinalReview(){
+  const el=document.getElementById('final-review-activity');
+  const card=document.createElement('div'); card.className='final-card';
+  card.innerHTML=`<h2>🏆 Final Review Challenge!</h2>
+    <p style="opacity:0.85;margin-bottom:20px;">Answer all 6 questions to get your certificate! (¡Responde las 6 preguntas para obtener tu certificado!)</p>
+    <div id="final-questions" style="text-align:left;"></div>
+    <button class="btn btn-primary mt-16" onclick="checkFinal()" style="background:linear-gradient(135deg,var(--sunny),var(--orange));">🏆 Check Final Answers</button>
+    <div class="feedback-msg" id="final-feedback" style="margin-top:12px;"></div>`;
+  el.appendChild(card);
+  const fq=document.getElementById('final-questions');
+  finalData.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.style.marginBottom='18px';
+    div.innerHTML=`<div style="font-weight:700;font-size:1rem;margin-bottom:8px;color:white;">${item.q}</div>
+      <div class="quiz-opts" style="grid-template-columns:1fr 1fr;">${item.opts.map((opt,oi)=>`<button class="quiz-opt" id="fin-${i}-${oi}" onclick="selectFinal(${i},${oi},${item.correct})">${opt}</button>`).join('')}</div>`;
+    fq.appendChild(div);
+  });
+})();
+
+let finalSelections={};
+function selectFinal(qi,oi,correct){
+  if(finalSelections[qi]!==undefined) return;
+  finalSelections[qi]=oi;
+  const btn=document.getElementById(`fin-${qi}-${oi}`);
+  btn.style.border='2px solid var(--sunny)'; btn.style.background='rgba(255,215,0,0.3)';
+}
+
+function checkFinal(){
+  if(Object.keys(finalSelections).length<finalData.length){
+    showFeedback('final-feedback',false,'⚠️ Please answer all questions first! (¡Responde todas las preguntas!)');
+    return;
+  }
+  let correct=0;
+  finalData.forEach((item,i)=>{
+    const sel=finalSelections[i];
+    if(sel===item.correct){
+      document.getElementById(`fin-${i}-${sel}`).classList.add('qcorrect'); correct++;
+    } else {
+      if(sel!==undefined) document.getElementById(`fin-${i}-${sel}`).classList.add('qwrong');
+      document.getElementById(`fin-${i}-${item.correct}`).classList.add('qcorrect');
+    }
+  });
+  const allGood=correct===finalData.length;
+  showFeedback('final-feedback',allGood,
+    `🏆 ${correct}/${finalData.length} correct! ${allGood?'You are a Weather World Champion!':'Almost there!'}`,
+    `❌ ${correct}/${finalData.length} correct. Review the sections and try again!`);
+  addStars(correct*3);
+  if(correct>=5){showCertificate(correct);earnBadge('Champion','🏆');}
+  document.getElementById('final-feedback').style.display='block';
+}
+
+// =========================================================
+// ANSWER KEY
+// =========================================================
+function buildAnswerKey(){
+  const el=document.getElementById('ak-content');
+  if(el.children.length>0)return;
+  const answers=[
+    {label:'Vocab Review',ans:'sunny, rainy, windy, snowy, stormy, cloudy'},
+    {label:'Fill in Blanks',ans:'1. is raining | 2. are playing | 3. is wearing | 4. is shining | 5. are watching'},
+    {label:'Multiple Choice',ans:'1. It is raining | 2. are | 3. It is raining. | 4. It is snowing. | 5. am'},
+    {label:'True/False',ans:'1. False | 2. True | 3. False | 4. True | 5. True'},
+    {label:'Sentence Reorder',ans:'1. The sun is shining | 2. The clouds are moving | 3. She is wearing boots'},
+    {label:'Listening',ans:'Ex1: Rainy | Ex2: Sunny | Ex3: Wearing hats and scarves'},
+    {label:'Reading Text 1',ans:'1. Rainy and cold | 2. Blue boots | 3. Because it is very wet'},
+    {label:'Reading Text 2',ans:'1. Riding her bicycle | 2. Kicking a football | 3. Beautiful and sunny'},
+    {label:'Final Review',ans:'1. Cloudy | 2. is | 3. It is raining | 4. Snowy weather | 5. are | 6. is'},
+  ];
+  answers.forEach((a,i)=>{
+    el.innerHTML+=`<div class="ak-row">
+      <div class="ak-num">${i+1}</div>
+      <div><strong>${a.label}:</strong> <span class="ak-ans">${a.ans}</span></div>
+    </div>`;
+  });
+}
+
+function toggleAnswerKey(){
+  const ak=document.getElementById('answer-key');
+  if(ak.style.display==='none'||ak.style.display===''){
+    ak.style.display='block'; buildAnswerKey();
+    ak.scrollIntoView({behavior:'smooth'});
+  } else ak.style.display='none';
+}
+
+// =========================================================
+// RESTART
+// =========================================================
+function restartAll(){
+  if(!confirm('Restart all activities? Your stars will reset. (¿Reiniciar todo?)'))return;
+  location.reload();
+}
+
+// =========================================================
+// SCROLL SPY
+// =========================================================
+window.addEventListener('scroll',()=>{
+  const sections=['welcome','vocab','grammar','activities','listening','reading','game','review'];
+  const navBtns=document.querySelectorAll('.nav-btn:not(:last-child)');
+  let current='welcome';
+  sections.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<120)current=id;
+  });
+  navBtns.forEach((btn,i)=>btn.classList.toggle('active',current===sections[i]));
+},{ passive:true });
+
+// Init
+maxStars=60; // approximate max
+</script>
+</body>
+</html>
